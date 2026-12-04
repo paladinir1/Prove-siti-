@@ -60,7 +60,7 @@ img{display:block}
   </div>
   <div class="srch" id="srch"><input id="q" type="search" placeholder="Cerca gare, atleti, discipline"></div>
 </header>
-<div class="menu" id="menu"><nav aria-label="Sezioni"><a href="#">Home</a><a href="#novita">Novità</a><a href="#reels">Reels e Shorts</a><a href="#eventi">Eventi</a><a href="#">Dirette</a></nav></div>
+<div class="menu" id="menu"><nav aria-label="Sezioni"><a href="#">Home</a><a href="#novita">Novità</a><a href="#reels">Reels</a><a href="#eventi">Eventi</a><a href="#live">Live</a></nav></div>
 
 <style>
 .hero{position:relative;height:min(82svh,760px);min-height:520px;overflow:hidden;background:#3d7d8c}
@@ -79,6 +79,7 @@ img{display:block}
 .btn.s{background:rgba(255,255,255,.14);width:50px;padding:0}
 .btn svg{width:22px;height:22px}
 </style>
+<div id="home">
 <section class="hero" aria-label="In evidenza">
   <img src="https://sportitaliadd.akamaized.net/video_2_a/FISSW/thumb/87448_FA6CBBCC7C9B758911931D0B3872A06C75C72E5D_thumb.jpg" alt="" onerror="this.remove()" id="heroimg">
   <div class="tx">
@@ -86,12 +87,12 @@ img{display:block}
     <h1>Log Fest</h1>
     <p>Contest di surf dedicato alla specialità longboard. Una manifestazione sportiva ideata e organizzata dall'associazione Li Junchi Surf Club.</p>
     <div class="meta"><span>Surf Longboard</span><span>12 settembre 2026</span><span>1 min</span></div>
-    <div class="cta"><a class="btn p" href="https://fissw.tv/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Guarda ora</a><button class="btn s" aria-label="Più informazioni" id="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg></button></div>
+    <div class="cta"><a class="btn p" href="#watch-hero"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Guarda ora</a><button class="btn s" aria-label="Più informazioni" id="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg></button></div>
   </div>
 </section>
 
 <style>
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(6,24,35,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(6,24,35,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .chips{padding:8px 16px 8px;border-bottom:1px solid var(--line);gap:8px}
 .chip{min-height:38px;padding:0 15px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:#04131d;border-color:var(--ink)}
@@ -116,7 +117,7 @@ img{display:block}
 .empty{color:var(--mute);font-size:14px;padding:8px 0}
 </style>
 <section class="sec" id="novita">
-  <div class="sh"><h2>Novità</h2><span class="sp"></span><a class="all" href="https://fissw.tv/">Vedi tutto</a></div>
+  <div class="sh"><h2>Novità</h2><span class="sp"></span><a class="all" href="#live">Live</a></div>
   <div class="rail" id="nov"></div>
 </section>
 
@@ -160,32 +161,65 @@ footer a{min-height:32px;display:inline-flex;align-items:center}
   <div>FISSW TV · Federazione Italiana Surfing, Skateboarding, Waterski e Wakeboard</div>
   <div style="margin-top:6px;font-size:13px;opacity:.8">Concept di redesign non ufficiale, a cura di Riccardo Paladini. Contenuti e immagini dal sito originale.</div>
 </footer>
+</div>
+
+<style>
+.view{display:none;padding-top:calc(66px + var(--safe));max-width:900px;margin:0 auto}
+body[data-v=watch] #home,body[data-v=live] #home{display:none}
+body[data-v=watch] #v-watch,body[data-v=live] #v-live{display:block}
+.pl{position:relative;aspect-ratio:16/9;background:#0b2230;overflow:hidden}
+@media(min-width:700px){.pl{border-radius:16px;margin:0 16px}}
+.pl img{width:100%;height:100%;object-fit:cover}
+.pl button{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 50%,rgba(0,0,0,.5))}
+.pl button span{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#04131d;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.wi{padding:14px 16px 4px}
+.wi .tg{display:inline-block;font-size:12.5px;font-weight:700;background:var(--card);border:1px solid var(--line);padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.wi h1{font:700 21px/1.25 Inter}
+.wi .m{color:var(--mute);font-size:14px;margin:6px 0 0}
+.wi .d{margin:10px 0 0;padding:12px;border-radius:12px;background:var(--card);font-size:15px;color:#d6e8ee}
+.wa{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+.wa button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px}
+.wa button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.vl{padding:4px 16px 20px;display:flex;flex-direction:column;gap:14px}
+.vl h2{font-size:18px;font-weight:600;margin:10px 0 2px}
+.row{display:grid;grid-template-columns:min(168px,44vw) minmax(0,1fr);gap:12px;align-items:start}
+.row .th{border-radius:10px}
+.row h3{font:600 14.5px/1.3 Inter;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.row p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.lh{padding:0 16px}.lh h1{font-size:26px;font-weight:800;display:flex;align-items:center;gap:10px}
+.lh h1 i{width:10px;height:10px;border-radius:50%;background:#e5303f;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
+.lh p{color:var(--mute);margin:6px 0 14px}
+</style>
+<section class="view" id="v-watch" aria-label="Video"></section>
+<section class="view" id="v-live" aria-label="Live"></section>
 <div class="dock"><nav class="rail chips" id="chips" aria-label="Discipline"></nav>
 <nav class="tabs" aria-label="Navigazione">
-  <button aria-current="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
-  <button data-go="novita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></svg>Esplora</button>
-  <button data-go="reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></svg>Reels</button>
-  <button data-go="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16c3 0 3-2 6-2s3 2 6 2 3-2 6-2M2 20c3 0 3-2 6-2s3 2 6 2 3-2 6-2M6 11c1-4 4-7 9-7-2 2-3 4-3 7"/></svg>Eventi</button>
+  <button data-v="home" aria-current="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
+  <button data-v="reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></svg>Reels</button>
+  <button data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" stroke-linecap="round"/></svg>Live</button>
+  <button data-v="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16c3 0 3-2 6-2s3 2 6 2 3-2 6-2M2 20c3 0 3-2 6-2s3 2 6 2 3-2 6-2M6 11c1-4 4-7 9-7-2 2-3 4-3 7"/></svg>Eventi</button>
 </nav></div>
 
 <style>
-.viewer{position:fixed;inset:0;z-index:50;background:#000;display:none}.viewer.on{display:block}
+.viewer{position:fixed;top:0;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom));z-index:50;background:#000;display:none}
+body.vr .chips{display:none}
+body.vr{overflow:hidden}.viewer.on{display:block}
 .vs{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}.vs::-webkit-scrollbar{display:none}
 .vsl{height:100%;scroll-snap-align:start;position:relative;display:grid;place-items:center}
 .vsl .fr{height:100%;max-width:100%;aspect-ratio:9/16;position:relative;overflow:hidden;background:#0b2230}
 .vsl .fr img{width:100%;height:100%;object-fit:cover}
 .vsl .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.8))}
-.vsl .info{position:absolute;left:16px;right:78px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:1;color:#fff}
+.vsl .info{position:absolute;left:16px;right:78px;bottom:22px;z-index:1;color:#fff}
 .vsl .info h3{font:700 21px/1.2 Inter}.vsl .info p{margin:4px 0 10px;font-size:14.5px;opacity:.9}
 .vsl .open{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:#04131d;font-weight:700;font-size:14px}
-.acts{position:absolute;right:10px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:1;display:flex;flex-direction:column;gap:14px;color:#fff}
+.acts{position:absolute;right:10px;bottom:24px;z-index:1;display:flex;flex-direction:column;gap:14px;color:#fff}
 .acts button{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;width:56px}
 .acts .c{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:21px}
 .acts button[aria-pressed=true] .c{background:var(--coral)}
 .pb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2);z-index:1}.pb i{display:block;height:100%;width:0;background:#fff}
 .vsl.cur .pb i{animation:bar 12s linear forwards}@keyframes bar{to{width:100%}}
 .x{position:absolute;top:calc(12px + var(--safe));left:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:22px}
-.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:#04131d;padding:10px 16px;border-radius:12px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#04131d;padding:10px 16px;border-radius:12px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
 </style>
 <div class="viewer" id="viewer" role="dialog" aria-label="Reels e Shorts"><button class="x" id="vx" aria-label="Chiudi">✕</button><div class="vs" id="vs"></div></div>
 <div class="toast" id="toast"></div>
@@ -225,46 +259,89 @@ const evs=[
  ["2024","La Marginal, Arecibo","Puerto Rico",["#2fd6cf","#0a3346"],"Surf"]];
 const cats=["Tutti","Surf","SUP","Wakesurf","Wakeboard"];
 let cat=(()=>{try{return localStorage.getItem("fissw-cat")||"Tutti"}catch(e){return"Tutti"}})();
-const img=(src,alt="")=>`<img src="${src}" alt="${alt}" loading="lazy" onerror="this.remove()">`;
+const img=(src,alt="",eager)=>`<img src="${src}" alt="${alt}" ${eager?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" onerror="this.remove()">`;
 const vs=$("#vs"),viewer=$("#viewer");
 const io=new IntersectionObserver(es=>es.forEach(en=>en.target.classList.toggle("cur",en.isIntersecting&&en.intersectionRatio>.6)),{root:vs,threshold:[.6]});
 const ok=d=>cat==="Tutti"||d===cat;
 const none=w=>`<p class="empty">Nessun ${w} di ${cat} al momento.</p>`;
+const HERO={f:null,src:document.getElementById("heroimg")?.getAttribute("src"),t:"Log Fest",m:"Surf Longboard · 12 settembre 2026",d:"Surf",desc:"Contest di surf dedicato alla specialità longboard. Una manifestazione sportiva ideata e organizzata dall'associazione Li Junchi Surf Club."};
+const vid=i=>i==="hero"?HERO:{src:IMG+nov[i][0],t:nov[i][1],m:nov[i][2],d:nov[i][3]};
+const thumbRow=(i)=>{const v=vid(i);return`<a class="row" href="#watch-${i}"><div class="th">${img(v.src,v.t)}${/Live/.test(v.m)?'<span class="tg live">LIVE</span>':""}</div><div><h3>${v.t}</h3><p>${v.m}</p></div></a>`};
+let curReels=reels;
 function render(){
  $("#chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");
- const l=nov.filter(n=>ok(n[3]));
- $("#nov").innerHTML=l.length?l.map(([f,t,m,d])=>`<a class="vc" href="${SITE}"><div class="th">${img(IMG+f,t)}${/Live/.test(m)?'<span class="tg live">LIVE</span>':`<span class="tg">${d}</span>`}</div><div class="vrow"><span class="av">FISSW</span><div><h3>${t}</h3><p>${m}</p></div></div></a>`).join(""):none("video");
+ const l=nov.map((n,i)=>[...n,i]).filter(n=>ok(n[3]));
+ $("#nov").innerHTML=l.length?l.map(([f,t,m,d,i])=>`<a class="vc" href="#watch-${i}"><div class="th">${img(IMG+f,t)}${/Live/.test(m)?'<span class="tg live">LIVE</span>':`<span class="tg">${d}</span>`}</div><div class="vrow"><span class="av">FISSW</span><div><h3>${t}</h3><p>${m}</p></div></div></a>`).join(""):none("video");
  const r=reels.filter(x=>ok(x[4]));
- $("#rl").innerHTML=r.length?r.map(([f,t,s,k],i)=>`<button class="rc" data-i="${i}" aria-label="Apri ${t}">${img(IMG0+f+"_thumb.jpg")}<span class="k">${k}</span><span class="t">${t}<small>${s}</small></span></button>`).join(""):none("reel");
- vs.innerHTML=r.map(([f,t,s])=>`<div class="vsl"><div class="fr">${img(IMG0+f+"_thumb.jpg")}<div class="info"><h3>${t}</h3><p>${s}</p><a class="open" href="${SITE}">▶ Guarda su FISSW TV</a></div><div class="acts"><button class="lk" aria-pressed="false"><span class="c">♥</span>Mi piace</button><button class="cp"><span class="c">↗</span>Condividi</button></div><div class="pb"><i></i></div></div></div>`).join("");
+ $("#rl").innerHTML=r.length?r.map(([f,t,s,k],i)=>`<button class="rc" data-i="${i}" aria-label="Apri ${t}">${img(IMG0+f+"_thumb.jpg","",true)}<span class="k">${k}</span><span class="t">${t}<small>${s}</small></span></button>`).join(""):none("reel");
+ curReels=r.length?r:reels;
+ vs.innerHTML=curReels.map(([f,t,s])=>`<div class="vsl"><div class="fr">${img(IMG0+f+"_thumb.jpg","",true)}<div class="info"><h3>${t}</h3><p>${s}</p></div><div class="acts"><button class="lk" aria-pressed="false"><span class="c">♥</span>Mi piace</button><button class="cp"><span class="c">↗</span>Condividi</button></div><div class="pb"><i></i></div></div></div>`).join("");
  io.disconnect();vs.querySelectorAll(".vsl").forEach(s=>io.observe(s));
  $("#allr").hidden=!r.length;
  $("#feat").hidden=!ok("SUP");
  const e=evs.map((x,i)=>[...x,i]).filter(x=>ok(x[4]));
- $("#evs").innerHTML=e.length?e.map(([y,n,p,[c1,c2],d,i])=>`<a class="ev" href="${SITE}" style="background:linear-gradient(170deg,${c1},${c2})"><svg class="w" viewBox="0 0 240 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${150+i*8} C60 ${120+i*6} 100 ${190-i*5} 160 ${160} S220 ${130} 240 ${150} V300 H0Z" fill="rgba(255,255,255,.08)"/><path d="M0 ${200} C70 ${175} 120 ${235} 180 ${210} S230 ${190} 240 ${200} V300 H0Z" fill="rgba(0,0,0,.18)"/><circle cx="${180-i*18}" cy="${60+i*6}" r="26" fill="rgba(255,255,255,.18)"/></svg><span class="y">${y}</span><h3>${n}</h3><p>${p}</p></a>`).join(""):none("evento");
+ $("#evs").innerHTML=e.length?e.map(([y,n,p,[c1,c2],d,i])=>`<button class="ev" data-d="${d}" style="background:linear-gradient(170deg,${c1},${c2});text-align:left;color:#fff"><svg class="w" viewBox="0 0 240 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${150+i*8} C60 ${120+i*6} 100 ${190-i*5} 160 ${160} S220 ${130} 240 ${150} V300 H0Z" fill="rgba(255,255,255,.08)"/><path d="M0 ${200} C70 ${175} 120 ${235} 180 ${210} S230 ${190} 240 ${200} V300 H0Z" fill="rgba(0,0,0,.18)"/><circle cx="${180-i*18}" cy="${60+i*6}" r="26" fill="rgba(255,255,255,.18)"/></svg><span class="y">${y}</span><h3>${n}</h3><p>${p}</p></button>`).join(""):none("evento");
+ renderLive();
 }
+function renderLive(){
+ const live=nov.map((n,i)=>i).filter(i=>/Live/.test(nov[i][2])&&ok(nov[i][3]));
+ $("#v-live").innerHTML=`<div class="lh"><h1><i></i>Live</h1><p>Dirette e repliche delle dirette FISSW TV.</p></div><div class="vl">${live.length?live.map(thumbRow).join(""):none("live")}<h2>Ultimi video</h2>${nov.map((n,i)=>i).filter(i=>!live.includes(i)&&ok(nov[i][3])).slice(0,5).map(thumbRow).join("")}</div>`;
+}
+function renderWatch(i){
+ const v=vid(i);
+ const others=nov.map((n,j)=>j).filter(j=>String(j)!==String(i));
+ $("#v-watch").innerHTML=`<div class="pl">${img(v.src,v.t,true)}<button id="play" aria-label="Riproduci"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+ <div class="wi"><span class="tg">${v.d}</span><h1>${v.t}</h1><p class="m">${v.m}</p>${v.desc?`<p class="d">${v.desc}</p>`:""}</div>
+ <div class="wa"><button class="lk" aria-pressed="false">♥ Mi piace</button><button class="cp">↗ Condividi</button><button class="sv" aria-pressed="false">＋ Salva</button></div>
+ <div class="vl"><h2>Altri video</h2>${others.map(thumbRow).join("")}</div>`;
+}
+$("#v-watch").addEventListener("click",e=>{
+ if(e.target.closest("#play"))toast("Nel concept il video non parte: i file sono protetti sul server FISSW");
+ const b=e.target.closest(".lk,.sv");if(b){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")}
+ if(e.target.closest(".cp"))copyLink();
+});
 render();
-$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;render();try{localStorage.setItem("fissw-cat",cat)}catch(x){}});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;render();try{localStorage.setItem("fissw-cat",cat)}catch(x){}if(location.hash==="#reels")openReels(0)});
+$("#evs").addEventListener("click",e=>{const b=e.target.closest(".ev");if(!b)return;cat=b.dataset.d;render();document.getElementById("novita").scrollIntoView({behavior:"smooth"})});
+/* Precarica subito tutte le anteprime dei reel */
+reels.forEach(([f])=>{const im=new Image();im.decoding="async";im.src=IMG0+f+"_thumb.jpg"});
 
 /* Header: trasparente sopra la foto, pieno quando si scorre */
-const top=$("#top");const onS=()=>top.classList.toggle("solid",scrollY>0);addEventListener("scroll",onS,{passive:true});onS();
+const top=$("#top");const onS=()=>top.classList.toggle("solid",scrollY>0||document.body.dataset.v==="watch"||document.body.dataset.v==="live");addEventListener("scroll",onS,{passive:true});onS();
 $("#sbtn").addEventListener("click",()=>{$("#srch").classList.toggle("on");top.classList.add("solid");if($("#srch").classList.contains("on"))$("#q").focus()});
-const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1600)};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)};
+const copyLink=()=>{(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>toast("Link copiato"),()=>toast("Copia non disponibile"))};
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();toast("Ricerca: "+$("#q").value)}});
 const menu=$("#menu");$("#mbtn").addEventListener("click",()=>menu.classList.add("on"));menu.addEventListener("click",()=>menu.classList.remove("on"));
 $("#info").addEventListener("click",()=>toast("Log Fest · Li Junchi Surf Club"));
-document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll(".tabs button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");const g=b.dataset.go;if(g)document.getElementById(g).scrollIntoView({behavior:"smooth",block:"start"});else scrollTo({top:0,behavior:"smooth"})});
 document.documentElement.style.scrollPaddingTop="70px";
 
-/* Visore verticale Reels e Shorts */
-const open=i=>{viewer.classList.add("on");document.body.style.overflow="hidden";vs.children[i].scrollIntoView();$("#vx").focus()};
-const close=()=>{viewer.classList.remove("on");document.body.style.overflow=""};
-$("#rl").addEventListener("click",e=>{const b=e.target.closest(".rc");if(b)open(+b.dataset.i)});
-$("#allr").addEventListener("click",()=>open(0));
-$("#vx").addEventListener("click",close);
+/* Navigazione: Home, Reels, Live, Eventi restano sempre in basso */
+let reelStart=0;
+const openReels=i=>{viewer.classList.add("on");document.body.classList.add("vr");requestAnimationFrame(()=>{vs.scrollTop=vs.clientHeight*i})};
+const closeReels=()=>{viewer.classList.remove("on");document.body.classList.remove("vr")};
+const setTab=v=>document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.v===v)));
+function route(){
+ const h=location.hash.slice(1);
+ closeReels();
+ if(h==="reels"){document.body.dataset.v="home";setTab("reels");openReels(reelStart);reelStart=0}
+ else if(h==="live"){document.body.dataset.v="live";setTab("live");scrollTo(0,0)}
+ else if(h.startsWith("watch-")){const id=h.slice(6);if(id==="hero"||nov[id]){renderWatch(id);document.body.dataset.v="watch";setTab("");scrollTo(0,0)}}
+ else{const was=document.body.dataset.v;document.body.dataset.v="home";setTab(h==="eventi"?"eventi":"home");
+  if(h==="eventi")document.getElementById("eventi").scrollIntoView({behavior:"smooth"});else if(was&&was!=="home")scrollTo(0,0)}
+ onS();
+}
+addEventListener("hashchange",route);
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+ if(v==="home"){if(location.hash&&location.hash!=="#home")location.hash="home";else{closeReels();scrollTo({top:0,behavior:"smooth"})}return}
+ if(location.hash==="#"+v)route();else location.hash=v});
+$("#rl").addEventListener("click",e=>{const b=e.target.closest(".rc");if(b){reelStart=+b.dataset.i;location.hash="reels"}});
+$("#allr").addEventListener("click",()=>{reelStart=0;location.hash="reels"});
+$("#vx").addEventListener("click",()=>{location.hash="home"});
 vs.addEventListener("click",e=>{const l=e.target.closest(".lk");if(l){l.setAttribute("aria-pressed",l.getAttribute("aria-pressed")!=="true");return}
- if(e.target.closest(".cp")){(navigator.clipboard?navigator.clipboard.writeText(SITE):Promise.reject()).then(()=>toast("Link copiato"),()=>toast("Copia non disponibile"))}});
-document.addEventListener("keydown",e=>{if(!viewer.classList.contains("on"))return;if(e.key==="Escape")close();if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();vs.scrollBy({top:(e.key==="ArrowDown"?1:-1)*vs.clientHeight,behavior:"smooth"})}});
+ if(e.target.closest(".cp"))copyLink()});
+document.addEventListener("keydown",e=>{if(!viewer.classList.contains("on"))return;if(e.key==="Escape")location.hash="home";if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();vs.scrollBy({top:(e.key==="ArrowDown"?1:-1)*vs.clientHeight,behavior:"smooth"})}});
+route();
 }
 </script>
 </body>
