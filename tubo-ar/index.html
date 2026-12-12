@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tubo AR</title>
+<meta name="claude:search" content="Prototipo di gioco in realtà aumentata: un tubo verde con curve a gomito appare sul tavolo e il giocatore muove il telefono per guidare un cubo dentro il tubo senza toccare le pareti. Simile al gioco del filo elettrico (buzz wire). Ha anche una modalità di prova senza AR con trascinamento e pulsanti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#22a447;--gd:#127a30;--sky:#7fd0ff;--ink:#0d2a14;--red:#ff3b3b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+button{font:800 16px Nunito,sans-serif;border:0;border-radius:14px;min-height:48px;padding:0 18px;cursor:pointer;color:#fff;background:var(--g);box-shadow:0 4px 0 var(--gd)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gd)}
+button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+#hud button{pointer-events:auto}
+#warn{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 30px var(--red);opacity:0}
+#flash{position:fixed;inset:0;pointer-events:none;background:var(--red);opacity:0;transition:opacity .4s}
+#top{background:rgba(255,255,255,.88);border-radius:16px;padding:10px 14px;max-width:520px;width:100%;margin:0 auto}
+#msg{font:22px/1.15 'Lilita One',sans-serif;margin:0 0 8px}
+#bar{height:10px;background:#d6eedb;border-radius:6px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--g)}
+#stats{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
+#bot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#bot .alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #9bb}
+</style>
+<div id="hud" hidden>
+  <div id="warn"></div><div id="flash"></div>
+  <div id="top">
+    <p id="msg">…</p>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="stats"><span id="time">0.00 s</span><span id="best"></span></div>
+  </div>
+  <div id="bot">
+    <button id="back" class="alt" hidden>◀ Indietro</button>
+    <button id="fwd" hidden>Avanti ▶</button>
+    <button id="retry" hidden>Riprova</button>
+    <button id="exit" class="alt">Esci</button>
+  </div>
+</div>
+
+<style>
+#start{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(#7fd0ff 0 62%,#c98b52 62%)}
+#card{background:#fff;border-radius:22px;padding:24px;max-width:440px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.12)}
+#card h1{font:46px/1.05 'Lilita One',sans-serif;margin:0 0 6px;color:var(--g)}
+#card p{margin:0 0 12px}
+#card ol{margin:0 0 18px;padding-left:20px}
+#card .row{display:grid;gap:10px}
+#arnote{font-size:13px;color:#a33;margin-top:10px}
+#pipeart{display:block;margin:0 auto 10px}
+</style>
+<div id="start">
+  <div id="card">
+    <svg id="pipeart" width="150" height="80" viewBox="0 0 150 80" aria-hidden="true">
+      <path d="M14 22h50a16 16 0 0 1 16 16v4a16 16 0 0 0 16 16h40" fill="none" stroke="#22a447" stroke-width="22" stroke-linecap="butt"/>
+      <rect x="4" y="8" width="16" height="28" rx="3" fill="#2fc057" stroke="#127a30" stroke-width="3"/>
+      <rect x="130" y="44" width="16" height="28" rx="3" fill="#2fc057" stroke="#127a30" stroke-width="3"/>
+      <rect x="38" y="16" width="12" height="12" fill="#ffd23c" stroke="#a07a00" stroke-width="2"/>
+    </svg>
+    <h1>Tubo AR</h1>
+    <p>Guida il cubo dentro il tubo verde muovendo il telefono. Se tocchi le pareti, ricominci.</p>
+    <ol>
+      <li>Inquadra un tavolo e tocca per piazzare il tubo.</li>
+      <li>Avvicina il telefono finché il cubo entra nell'imbocco.</li>
+      <li>Avanza piano, seguendo le curve, fino all'uscita.</li>
+    </ol>
+    <div class="row">
+      <button id="ar" disabled>Gioca in AR</button>
+      <button id="pv" style="background:#fff;color:#0d2a14;box-shadow:0 4px 0 #9bb">Prova senza AR</button>
+    </div>
+    <div id="arnote">Controllo il supporto AR…</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+// misure in metri
+const R=0.04, BEND=0.07, CUBE=0.016, AHEAD=0.12, H=0.07;
+const LIMIT=R-CUBE*0.7;
+
+// ---------- scena ----------
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.xr.enabled=true;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const sky=new THREE.Color(0x7fd0ff);
+scene.background=sky;
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.005,20);
+scene.add(new THREE.HemisphereLight(0xffffff,0x557744,1.0));
+const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(0.5,1,0.3);scene.add(sun);
+
+const world=new THREE.Group();scene.add(world);world.visible=false;
+
+// tavolo (solo modalità prova)
+const table=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.8),new THREE.MeshStandardMaterial({color:0xc98b52,roughness:.9}));
+table.rotation.x=-Math.PI/2;table.position.set(0.12,-H,-0.5);world.add(table);
+
+// percorso a gomiti (avanti, su, avanti, destra, avanti, giù, sinistra, avanti)
+const P=[V(0,0,0),V(0,0,-.3),V(0,.15,-.3),V(0,.15,-.55),V(.25,.15,-.55),V(.25,.15,-.8),V(.25,0,-.8),V(0,0,-.8),V(0,0,-1.05)];
+const path=new THREE.CurvePath();let cur=P[0].clone();
+for(let i=1;i<P.length-1;i++){
+  const a=P[i].clone().sub(P[i-1]).normalize(),b=P[i+1].clone().sub(P[i]).normalize();
+  const A=P[i].clone().addScaledVector(a,-BEND),C=P[i].clone().addScaledVector(b,BEND);
+  path.add(new THREE.LineCurve3(cur,A));
+  path.add(new THREE.QuadraticBezierCurve3(A,P[i].clone(),C));
+  cur=C;
+}
+path.add(new THREE.LineCurve3(cur,P[P.length-1].clone()));
+const LEN=path.getLength();
+
+const pipeMat=new THREE.MeshStandardMaterial({color:0x2fb24a,roughness:.35,metalness:.1,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false});
+world.add(new THREE.Mesh(new THREE.TubeGeometry(path,700,R,28,false),pipeMat));
+
+// anelli guida lungo il tubo
+const ringGeo=new THREE.TorusGeometry(R,0.0018,6,32);
+const ringMat=new THREE.MeshBasicMaterial({color:0x127a30,transparent:true,opacity:.85});
+const nRings=Math.floor(LEN/0.04);
+for(let k=1;k<nRings;k++){
+  const u=k/nRings,p=path.getPointAt(u),t=path.getTangentAt(u);
+  const r=new THREE.Mesh(ringGeo,ringMat);r.position.copy(p);r.lookAt(p.clone().add(t));world.add(r);
+}
+// bordi spessi a imbocco e uscita
+const lipMat=new THREE.MeshStandardMaterial({color:0x34c252,roughness:.3,side:THREE.DoubleSide});
+function lip(u,sign){
+  const p=path.getPointAt(u),t=path.getTangentAt(u).multiplyScalar(sign);
+  const g=new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(R*1.25,R*1.25,0.035,32,1,true),lipMat));
+  const cap=new THREE.Mesh(new THREE.RingGeometry(R,R*1.25,32),lipMat);cap.rotation.x=-Math.PI/2;cap.position.y=0.0175;g.add(cap);
+  g.position.copy(p).addScaledVector(t,0.012);
+  g.quaternion.setFromUnitVectors(V(0,1,0),t);
+  world.add(g);
+}
+lip(0,-1);lip(1,1);
+// sostegni fino al tavolo
+const legMat=new THREE.MeshStandardMaterial({color:0x5d6b60});
+[0.08,0.3,0.5,0.72,0.95].forEach(u=>{
+  const p=path.getPointAt(u),h=p.y-R+H;
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,h,8),legMat);
+  leg.position.set(p.x,-H+h/2,p.z);world.add(leg);
+});
+
+// campioni per la collisione
+const N=900,S=path.getSpacedPoints(N);
+
+// cubo e punto guida
+const cubeMat=new THREE.MeshStandardMaterial({color:0xffd23c,emissive:0x332200});
+const cube=new THREE.Mesh(new THREE.BoxGeometry(CUBE,CUBE,CUBE),cubeMat);scene.add(cube);
+const dot=new THREE.Mesh(new THREE.SphereGeometry(0.004,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));
+world.add(dot);dot.visible=false;
+
+// mirino AR
+const reticle=new THREE.Mesh(new THREE.RingGeometry(0.05,0.065,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff}));
+reticle.matrixAutoUpdate=false;reticle.visible=false;scene.add(reticle);
+
+// ---------- stato ----------
+let mode='menu',state='idle',idx=0,t0=0,elapsed=0,lastBuzz=0,hitSrc=null,session=null;
+let best=0;try{best=+localStorage.getItem('tuboBest')||0}catch(e){}
+const camPos=V(0,0,0),camQuat=new THREE.Quaternion();
+const fwdV=V(0,0,-1),tmp=V(0,0,0);
+
+function showBest(){$('#best').textContent=best?('Record '+best.toFixed(2)+' s'):''}
+function setState(s,m){
+  state=s;$('#msg').textContent=m;
+  $('#retry').hidden=!(s==='fail'||s==='win');
+  dot.visible=(s==='play');
+  if(s!=='play')$('#warn').style.opacity=0;
+}
+function nearest(local,from,to){
+  let bi=from,bd=1e9;
+  for(let i=Math.max(0,from);i<=Math.min(N,to);i++){const d=S[i].distanceToSquared(local);if(d<bd){bd=d;bi=i}}
+  return [bi,Math.sqrt(bd)];
+}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+function update(now){
+  cube.position.copy(camPos).addScaledVector(tmp.copy(fwdV).applyQuaternion(camQuat),AHEAD);
+  cube.quaternion.copy(camQuat);
+  if(!world.visible||state==='place'||state==='idle')return;
+  const local=world.worldToLocal(cube.position.clone());
+  if(state==='ready'){
+    const [i,d]=nearest(local,0,40);
+    if(i>=4&&d<LIMIT){idx=i;t0=now;setState('play','Vai! Non toccare i bordi')}
+    cubeMat.color.set(0xffd23c);
+  }else if(state==='play'){
+    const [i,d]=nearest(local,idx-30,idx+30);idx=i;
+    const ratio=Math.min(d/LIMIT,1);
+    cubeMat.color.setHSL((1-ratio)*0.33,0.95,0.5);
+    dot.position.copy(S[i]);
+    $('#fill').style.width=(i/N*100)+'%';
+    elapsed=now-t0;$('#time').textContent=elapsed.toFixed(2)+' s';
+    $('#warn').style.opacity=Math.max(0,(ratio-0.6)/0.4).toFixed(2);
+    if(ratio>0.8&&now-lastBuzz>0.15){buzz(15);lastBuzz=now}
+    if(d>LIMIT){
+      buzz(300);const f=$('#flash');f.style.transition='none';f.style.opacity=.55;
+      requestAnimationFrame(()=>{f.style.transition='';f.style.opacity=0});
+      setState('fail','Bzzz! Hai toccato il tubo al '+Math.round(i/N*100)+'%');
+    }else if(i>=N-4){
+      if(!best||elapsed<best){best=elapsed;try{localStorage.setItem('tuboBest',best)}catch(e){}}
+      showBest();$('#fill').style.width='100%';buzz([60,60,60]);
+      setState('win','Uscito! '+elapsed.toFixed(2)+' s');
+    }
+  }
+}
+function resetRun(){
+  idx=0;$('#fill').style.width='0';$('#time').textContent='0.00 s';
+  setState('ready',"Porta il cubo dentro l'imbocco del tubo");
+}
+
+// ---------- modalità prova (senza AR) ----------
+const keys={};let hold=0;
+function startPreview(){
+  mode='preview';$('#start').hidden=true;$('#hud').hidden=false;
+  $('#fwd').hidden=$('#back').hidden=false;
+  scene.background=sky;table.visible=true;
+  world.position.set(0,0,0);world.rotation.set(0,0,0);world.visible=true;
+  camera.position.set(0.03,0.03,0.32);camera.rotation.set(0,0,0);
+  showBest();resetRun();
+}
+let drag=null;
+renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='preview')drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{
+  if(!drag)return;const k=0.12/Math.min(innerWidth,innerHeight);
+  camera.position.x+=(e.clientX-drag.x)*k;camera.position.y-=(e.clientY-drag.y)*k;
+  drag={x:e.clientX,y:e.clientY};
+});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointercancel',()=>drag=null);
+addEventListener('wheel',e=>{if(mode==='preview')camera.position.z+=e.deltaY*0.0002},{passive:true});
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+[['#fwd',1],['#back',-1]].forEach(([id,v])=>{
+  const b=$(id);
+  b.addEventListener('pointerdown',e=>{e.stopPropagation();hold=v});
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>hold=0));
+});
+function previewMove(dt){
+  const s=0.1*dt,c=camera.position;
+  let z=hold;if(keys.w)z=1;if(keys.s)z=-1;
+  c.z-=z*s;
+  if(keys.arrowleft||keys.a)c.x-=s;if(keys.arrowright||keys.d)c.x+=s;
+  if(keys.arrowup||keys.r)c.y+=s;if(keys.arrowdown||keys.f)c.y-=s;
+}
+
+// ---------- AR ----------
+async function startAR(){
+  try{
+    session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root:$('#hud')}});
+  }catch(e){$('#arnote').textContent='Non riesco ad avviare l\'AR: '+e.message;return}
+  renderer.xr.setReferenceSpaceType('local');
+  await renderer.xr.setSession(session);
+  mode='ar';$('#start').hidden=true;$('#hud').hidden=false;
+  $('#fwd').hidden=$('#back').hidden=true;
+  scene.background=null;table.visible=false;world.visible=false;
+  const vs=await session.requestReferenceSpace('viewer');
+  hitSrc=await session.requestHitTestSource({space:vs});
+  session.addEventListener('select',()=>{
+    if(state!=='place'||!reticle.visible)return;
+    world.position.setFromMatrixPosition(reticle.matrix);world.position.y+=H;
+    const f=V(0,0,-1).applyQuaternion(camQuat);
+    world.rotation.set(0,Math.atan2(-f.x,-f.z),0);
+    world.visible=true;reticle.visible=false;showBest();resetRun();
+  });
+  session.addEventListener('end',()=>{session=null;hitSrc=null;toMenu()});
+  setState('place','Inquadra il tavolo e tocca per piazzare il tubo');
+}
+$('#hud').addEventListener('beforexrselect',e=>{if(e.target.closest('button'))e.preventDefault()});
+
+function toMenu(){
+  mode='menu';state='idle';world.visible=false;reticle.visible=false;
+  scene.background=sky;$('#hud').hidden=true;$('#start').hidden=false;
+}
+$('#exit').addEventListener('click',()=>{if(session)session.end();else toMenu()});
+$('#retry').addEventListener('click',resetRun);
+$('#pv').addEventListener('click',startPreview);
+$('#ar').addEventListener('click',startAR);
+
+(async()=>{
+  let ok=false;try{ok=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar')}catch(e){}
+  $('#ar').disabled=!ok;
+  $('#arnote').textContent=ok?'':'AR non disponibile qui. Apri la pagina in Chrome su un telefono Android con ARCore (non dentro un\'app). Intanto puoi usare la prova senza AR.';
+})();
+
+addEventListener('resize',()=>{
+  if(renderer.xr.isPresenting)return;
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+});
+
+// ---------- loop ----------
+let last=0;
+renderer.setAnimationLoop((time,frame)=>{
+  const now=time/1000,dt=Math.min(now-last,0.05);last=now;
+  if(frame){
+    const ref=renderer.xr.getReferenceSpace(),pose=frame.getViewerPose(ref);
+    if(pose){const p=pose.transform.position,o=pose.transform.orientation;camPos.set(p.x,p.y,p.z);camQuat.set(o.x,o.y,o.z,o.w)}
+    if(hitSrc&&state==='place'){
+      const r=frame.getHitTestResults(hitSrc);
+      if(r.length){reticle.visible=true;reticle.matrix.fromArray(r[0].getPose(ref).transform.matrix)}else reticle.visible=false;
+    }
+  }else{
+    if(mode==='preview')previewMove(dt);
+    camPos.copy(camera.position);camQuat.copy(camera.quaternion);
+  }
+  update(now);
+  renderer.render(scene,camera);
+});
+}
+</script>
+</body>
+</html>
