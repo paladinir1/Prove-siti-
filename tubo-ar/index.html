@@ -257,16 +257,28 @@ function previewMove(dt){
 
 // ---------- AR ----------
 async function startAR(){
-  try{
-    session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root:$('#hud')}});
-  }catch(e){$('#arnote').textContent='Non riesco ad avviare l\'AR: '+e.message;return}
+  const root=$('#hud');
+  const configs=[
+    {requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root}},
+    {optionalFeatures:['hit-test','dom-overlay'],domOverlay:{root}},
+    {optionalFeatures:['local']},
+    {}
+  ];
+  let err='';
+  for(const c of configs){try{session=await navigator.xr.requestSession('immersive-ar',c);break}catch(e){err=e.message}}
+  if(!session){
+    $('#arnote').textContent='Il telefono rifiuta la sessione AR ('+err+'). Di solito vuol dire che manca "Google Play Services per AR" (ARCore) o che il modello non è supportato. Prova a installarlo dal Play Store e riapri la pagina in Chrome.';
+    return;
+  }
   renderer.xr.setReferenceSpaceType('local');
   await renderer.xr.setSession(session);
   mode='ar';$('#start').hidden=true;$('#hud').hidden=false;
   $('#fwd').hidden=$('#back').hidden=true;
   scene.background=null;table.visible=false;world.visible=false;
-  const vs=await session.requestReferenceSpace('viewer');
-  hitSrc=await session.requestHitTestSource({space:vs});
+  try{
+    const vs=await session.requestReferenceSpace('viewer');
+    hitSrc=await session.requestHitTestSource({space:vs});
+  }catch(e){hitSrc=null}
   session.addEventListener('select',()=>{
     if(state!=='place'||!reticle.visible)return;
     world.position.setFromMatrixPosition(reticle.matrix);world.position.y+=H;
@@ -306,9 +318,15 @@ renderer.setAnimationLoop((time,frame)=>{
   if(frame){
     const ref=renderer.xr.getReferenceSpace(),pose=frame.getViewerPose(ref);
     if(pose){const p=pose.transform.position,o=pose.transform.orientation;camPos.set(p.x,p.y,p.z);camQuat.set(o.x,o.y,o.z,o.w)}
-    if(hitSrc&&state==='place'){
-      const r=frame.getHitTestResults(hitSrc);
-      if(r.length){reticle.visible=true;reticle.matrix.fromArray(r[0].getPose(ref).transform.matrix)}else reticle.visible=false;
+    if(state==='place'){
+      if(hitSrc){
+        const r=frame.getHitTestResults(hitSrc);
+        if(r.length){reticle.visible=true;reticle.matrix.fromArray(r[0].getPose(ref).transform.matrix)}else reticle.visible=false;
+      }else{
+        // senza rilevamento superfici: mirino 40 cm avanti e 25 cm più in basso
+        const f=V(0,0,-1).applyQuaternion(camQuat);f.y=0;f.normalize();
+        reticle.matrix.makeTranslation(camPos.x+f.x*0.4,camPos.y-0.25,camPos.z+f.z*0.4);reticle.visible=true;
+      }
     }
   }else{
     if(mode==='preview')previewMove(dt);
